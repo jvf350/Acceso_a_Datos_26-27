@@ -1,4 +1,3 @@
-
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -9,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Properties;
+import org.apache.commons.dbcp2.BasicDataSource;
 
 public class JDBC_1 {
 
@@ -27,7 +27,7 @@ public class JDBC_1 {
         // Carga de las propiedades que componen la url de la BD
         // Controlar potenciales excepciones/errores.
         /*try {
-            entrada = new FileInputStream("urlBd.properties");
+            entrada = new FileInputStream("urlBD.properties");
             config.load(entrada);
         } catch (FileNotFoundException fnfex) {
             System.err.println("Fichero de configuración perdido.");
@@ -55,11 +55,11 @@ public class JDBC_1 {
         }*/
 
 
-        // Otra alternativa:
+        // Otra alternativa: usando un POOL de conexiones (PoolConexiones.java)
 
         Properties p = new Properties();
 
-        try (InputStream in = new FileInputStream("urlBd.properties")) {
+        try (InputStream in = new FileInputStream("urlBD.properties")) {
             p.load(in);
         } catch (FileNotFoundException fEx) {
             System.err.println("Fichero de configuración perdido.");
@@ -75,11 +75,12 @@ public class JDBC_1 {
                 p.getProperty("db.port"),           // 3306
                 p.getProperty("db.name"));          // consultorait
 
-        Properties credenciales = new Properties();
-        credenciales.put("user", p.getProperty("db.user"));
-        credenciales.put("password", p.getProperty("db.password"));
+        // 1. Se crea y configura el pool UNA sola vez (en lugar de DriverManager)
+        PoolConexiones.crearPool(url, p.getProperty("db.user"), p.getProperty("db.password"));
 
-        try (Connection con = DriverManager.getConnection(url, credenciales);
+        // 2. Se pide una conexión al pool. Al cerrarse (try-with-resources)
+        //    no se cierra con MySQL: vuelve al pool para reutilizarla
+        try (Connection con = PoolConexiones.getConnection();
              PreparedStatement st = con.prepareStatement("SELECT * FROM departamentos");
              ResultSet rs1 = st.executeQuery()) {
 
@@ -87,9 +88,24 @@ public class JDBC_1 {
                 System.out.printf("%2d %-15s %s%n",
                         rs1.getInt(1), rs1.getString("dnombre"), rs1.getString(3));
             }
+            System.out.println("\nTabla 'departamentos' consultada correctamente");
+            muestraEstadoPool("Con la conexión en uso");
         } catch (SQLException e) {
             muestraErrorSQL(e);
         }
+
+        muestraEstadoPool("Después de cerrar la conexión (ha vuelto al pool)");
+    }
+
+
+    /**
+     * Muestra cuántas conexiones del pool están en uso y cuántas libres.
+     */
+    public static void muestraEstadoPool(String momento) {
+
+        BasicDataSource pool = PoolConexiones.getDataSource();
+        System.out.printf("%n[Pool] %s -> activas: %d, libres: %d%n",
+                momento, pool.getNumActive(), pool.getNumIdle());
     }
 
 
@@ -101,6 +117,9 @@ public class JDBC_1 {
     public static void main(String[] args) throws SQLException {
 
         conectaBd();
+
+        // 3. Al terminar la aplicación se cierra el pool (y sus conexiones reales)
+        PoolConexiones.cerrarPool();
     }
 
 

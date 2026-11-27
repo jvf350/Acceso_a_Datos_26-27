@@ -17,9 +17,9 @@
       </list>
     </option>
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 3
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 3
+}</component>
   <component name="ProjectId" id="35L9DlNeJQjOvtRyThvaZMQH5ml" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -33,7 +33,7 @@
     "Repository.Attach.Sources": "false",
     "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
-    "last_opened_file_path": "C:/Users/jm/Escritorio/ED02_DAM-DAW/ED02_DAM-DAW-main/ED02_Ejemplos_depuracion",
+    "last_opened_file_path": "C:/Users/jm/Downloads/ED02_main/ED02_Ejemplos_depuracion",
     "project.structure.last.edited": "Libraries",
     "project.structure.proportion": "0.15234375",
     "project.structure.side.proportion": "0.3252595"
